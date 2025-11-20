@@ -1,0 +1,49 @@
+# 移除过时的version字段（避免警告）
+services:
+  # MySQL数据库服务
+  mysql_db:
+    container_name: mysql_db  # 固定容器名，方便测试脚本操作
+    image: mysql:8.0
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: mydb
+      MYSQL_INIT_CONNECT: "SET NAMES utf8mb4"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - my-network
+    # 健康检查：确保MySQL完全就绪
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Flask应用服务
+  flask_app:
+    container_name: flask_app
+    build: ./flask
+    ports:
+      - "5000:5000"
+    depends_on:
+      mysql_db:
+        condition: service_healthy  # 仅在MySQL健康检查通过后启动
+    environment:
+      - FLASK_ENV=development
+    networks:
+      - my-network
+    # 启动命令：增加额外延迟确保MySQL稳定
+    command: >
+      bash -c "sleep 5 && python app.py"
+
+# 自定义网络（确保服务互通）
+networks:
+  my-network:
+    driver: bridge
+
+# 数据卷（持久化MySQL数据）
+volumes:
+  mysql-data:

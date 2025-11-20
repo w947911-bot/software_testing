@@ -1,0 +1,18 @@
+# 虚拟环境
+venv/
+env/
+.env
+
+# 缓存文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE配置
+.idea/
+.vscode/
+*.swp
+
+# 日志和数据文件
+*.log
+*.db

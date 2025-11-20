@@ -1,0 +1,4 @@
+flask
+pytest
+requests
+pytest-html  # 生成HTML报告需要
